@@ -1,0 +1,81 @@
+import { test, expect } from "@playwright/test";
+
+// See here how to get started:
+// https://playwright.dev/docs/intro
+test("visits the app root url", async ({ page }) => {
+  await page.goto("/");
+  // await page.getByRole("button", { name: "Market", exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("Home Page");
+});
+
+test("navigation mode switch persists and opens the 3D world", async ({
+  page,
+}) => {
+  await page.goto("/");
+  // Header uses the compact switch ("Market" / "3D" labels).
+  await page.getByRole("button", { name: "3D", exact: true }).click();
+  await expect(page).toHaveURL(/\/world/);
+  await expect(page.locator("canvas")).toBeVisible();
+  await page.reload();
+  // Persisted world preference redirects / back to /world.
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/world/);
+});
+
+test("3D world shows bindings hint and survives turn inputs", async ({
+  page,
+}) => {
+  await page.goto("/world");
+  const canvas = page.getByTestId("world-canvas");
+  await expect(canvas).toBeVisible();
+  // Regression guard for the Firefox collapse bug: the canvas must have a
+  // real size (the flex/min-height chain used to squash it to 0px).
+  const box = await canvas.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeGreaterThan(100);
+  expect(box!.height).toBeGreaterThan(100);
+  // Dynamic HUD hint reflects the keymap; headless Chromium may auto-detect
+  // the host (AZERTY) keyboard, so both label sets are accepted.
+  await expect(page.getByText(/Move with (WASD|ZQSD) or arrows/)).toBeVisible();
+  // Tapping turn keys must not crash the render loop.
+  await page.keyboard.press("e");
+  await page.keyboard.press("q");
+  await expect(canvas).toBeVisible();
+});
+
+test("3D world rotation is observable and resettable", async ({ page }) => {
+  await page.goto("/world");
+  const canvas = page.getByTestId("world-canvas");
+  await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveAttribute("data-heading", "0");
+  await page.keyboard.press("e");
+  await expect(canvas).toHaveAttribute("data-heading", "1");
+  await page.getByRole("button", { name: "Reset view" }).click();
+  await expect(canvas).toHaveAttribute("data-heading", "0");
+  await expect(canvas).toBeVisible();
+});
+
+test("3D world hint follows the forced keyboard layout", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("gons.prefs.kblayout", "qwerty");
+  });
+  await page.goto("/world");
+  await expect(page.getByText(/Move with WASD or arrows/)).toBeVisible();
+  await expect(page.getByText(/tap Q\/E to turn/)).toBeVisible();
+});
+
+test("3D world avatar moves with the keyboard (frame-delta regression)", async ({
+  page,
+}) => {
+  await page.goto("/world");
+  const canvas = page.getByTestId("world-canvas");
+  await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveAttribute("data-position", "0.00,0.00");
+  // Hold forward: with a working frame clock the avatar must leave spawn.
+  await page.keyboard.down("w");
+  await expect
+    .poll(async () => canvas.getAttribute("data-position"), { timeout: 5000 })
+    .not.toBe("0.00,0.00");
+  await page.keyboard.up("w");
+  await expect(canvas).toBeVisible();
+});

@@ -1,0 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=Graduate&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-primary-color: #201e36;
+  --color-secondary-color: #008dd5;
+  --color-catch-color: #961d4e;
+  --color-catch-color-alt: #0d0628;
+}
