@@ -4,7 +4,6 @@ import { buildEmptyScene, WORLD } from "@/world/buildEmptyScene";
 import { createAvatar } from "@/world/makeAvatar";
 import {
   HEADING_COUNT,
-  STEP_ANGLE,
   createAvatarControls,
   headingToYaw,
 } from "@/world/controls";
@@ -62,9 +61,10 @@ describe("createAvatarControls", () => {
   it("moves the avatar via joystick input and clamps to the arena", () => {
     const { group } = createAvatar();
     const controls = createAvatarControls(group);
+    // Pad-right (+x) strafes screen-right, which is -X (camera looks along +Z).
     controls.setJoystick({ x: 1, z: 0 });
     controls.update(1); // 1s at SPEED 5
-    expect(group.position.x).toBeCloseTo(5);
+    expect(group.position.x).toBeCloseTo(-5);
     controls.setJoystick({ x: 1, z: 0 });
     controls.update(10); // would escape without clamping
     expect(Math.hypot(group.position.x, group.position.z)).toBeLessThanOrEqual(
@@ -88,10 +88,11 @@ describe("createAvatarControls", () => {
     expect(HEADING_COUNT).toBe(8);
     expect(controls.getHeading()).toBe(0);
 
+    // E turns screen-right = decreasing heading (camera looks along +Z).
     press("KeyE");
     release("KeyE");
-    expect(controls.getHeading()).toBe(1);
-    expect(controls.getTargetYaw()).toBeCloseTo(STEP_ANGLE);
+    expect(controls.getHeading()).toBe(7);
+    expect(controls.getTargetYaw()).toBeCloseTo(headingToYaw(7));
 
     press("KeyQ");
     release("KeyQ");
@@ -118,18 +119,19 @@ describe("createAvatarControls", () => {
     press("KeyE", true);
     press("KeyE", true);
     release("KeyE");
-    expect(controls.getHeading()).toBe(1);
+    expect(controls.getHeading()).toBe(7);
     controls.dispose();
   });
 
   it("moves relative to the snapped facing", () => {
     const { group } = createAvatar();
     const controls = createAvatarControls(group);
-    // Face +X (heading 2 = 90°), then forward must go +X.
-    press("KeyE");
-    release("KeyE");
-    press("KeyE");
-    release("KeyE");
+    // Face +X with two screen-left turns (heading 2 = 90°), then forward
+    // must go +X.
+    press("KeyQ");
+    release("KeyQ");
+    press("KeyQ");
+    release("KeyQ");
     expect(controls.getHeading()).toBe(2);
     controls.setJoystick({ x: 0, z: -1 }); // forward
     controls.update(1); // 1s at SPEED 5
@@ -146,7 +148,7 @@ describe("createAvatarControls", () => {
     expect(controls.getHeading()).toBe(0); // default E unbound
     press("KeyT");
     release("KeyT");
-    expect(controls.getHeading()).toBe(1);
+    expect(controls.getHeading()).toBe(7);
     controls.dispose();
   });
 
@@ -160,15 +162,15 @@ describe("createAvatarControls", () => {
     controls.update(1); // walk away from spawn
     press("KeyE");
     release("KeyE");
-    expect(controls.getHeading()).toBe(1);
-    expect(seen).toEqual([1]);
+    expect(controls.getHeading()).toBe(7);
+    expect(seen).toEqual([7]);
 
     controls.reset();
     expect(controls.getHeading()).toBe(0);
     expect(group.position.x).toBe(0);
     expect(group.position.z).toBe(0);
     expect(group.rotation.y).toBe(0);
-    expect(seen).toEqual([1, 0]);
+    expect(seen).toEqual([7, 0]);
     controls.dispose();
   });
 });

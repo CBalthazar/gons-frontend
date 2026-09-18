@@ -26,6 +26,6 @@ describe("App", () => {
     expect(wrapper.text()).toContain("Home Page");
     // HomeView loads the catalog asynchronously (mock latency).
     await new Promise((resolve) => setTimeout(resolve, 600));
-    expect(wrapper.text()).toContain("No trending models yet");
+    expect(wrapper.text()).toContain("Rubber Duck");
   });
 });

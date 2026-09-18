@@ -24,14 +24,57 @@ function buildQueryParams(query: CatalogQuery = {}): Record<string, string> {
 }
 
 /**
- * Mock catalog: empty but contract-shaped, so views can build against it
- * today and light up with real data once the backend exists.
+ * Mock catalog seeds (CC0 fixtures served from public/models/).
+ * Sources: KhronosGroup glTF-Sample-Models — Duck and Fox, CC0 1.0 Universal.
  */
+const MOCK_MODELS: Model3D[] = [
+  {
+    id: "duck",
+    name: "Rubber Duck",
+    description: "The classic Khronos sample model. Perfect for testing materials.",
+    fileUrl: "/models/Duck.glb",
+    fileFormat: "glb",
+    fileSizeBytes: 120484,
+    priceCents: 0,
+    currency: "EUR",
+    license: "personal",
+    tags: ["sample", "duck", "cc0"],
+    author: { id: "u-khronos", username: "khronos" },
+    createdAt: "2024-01-01T00:00:00.000Z",
+    updatedAt: "2024-01-01T00:00:00.000Z",
+  },
+  {
+    id: "fox",
+    name: "Low-poly Fox",
+    description: "Animated Khronos sample fox (animations not played in v1).",
+    fileUrl: "/models/Fox.glb",
+    fileFormat: "glb",
+    fileSizeBytes: 162852,
+    priceCents: 499,
+    currency: "EUR",
+    license: "commercial",
+    tags: ["sample", "fox", "animal", "cc0"],
+    author: { id: "u-khronos", username: "khronos" },
+    createdAt: "2024-01-01T00:00:00.000Z",
+    updatedAt: "2024-01-01T00:00:00.000Z",
+  },
+];
+
 async function mockListModels(query: CatalogQuery = {}): Promise<Paginated<Model3D>> {
   await new Promise((resolve) => setTimeout(resolve, 250));
+  let items = MOCK_MODELS;
+  if (query.search) {
+    const needle = query.search.toLowerCase();
+    items = items.filter(
+      (m) =>
+        m.name.toLowerCase().includes(needle) ||
+        m.description?.toLowerCase().includes(needle) ||
+        m.tags.some((t) => t.includes(needle)),
+    );
+  }
   return {
-    items: [],
-    total: 0,
+    items,
+    total: items.length,
     page: query.page ?? 1,
     pageSize: query.pageSize ?? 20,
   };
@@ -56,10 +99,33 @@ export async function getModel(
 ): Promise<AxiosResponse<Model3D>> {
   if (isMockAuth()) {
     await new Promise((resolve) => setTimeout(resolve, 250));
-    throw {
-      response: { status: 404, data: { message: "Model not found." } },
-      message: "Model not found.",
-    };
+    if (signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
+    const model = MOCK_MODELS.find((m) => m.id === id);
+    if (!model) {
+      throw {
+        response: { status: 404, data: { message: "Model not found." } },
+        message: "Model not found.",
+      };
+    }
+    return toAxiosResponse(model);
   }
   return client.get<Model3D>(`/models/${id}`, { signal });
+}
+
+/**
+ * Auth-gated download: the backend checks license/status and returns a
+ * short-lived signed URL ({ url }, 60s). The permanent fileUrl is only for
+ * in-browser rendering — never exposed as a download link.
+ */
+export async function downloadModelUrl(id: string): Promise<string> {
+  if (isMockAuth()) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const model = MOCK_MODELS.find((m) => m.id === id);
+    if (!model) throw new Error("Model not found.");
+    return model.fileUrl;
+  }
+  const res = await client.get<{ url: string }>(`/models/${id}/download`);
+  return res.data.url;
 }

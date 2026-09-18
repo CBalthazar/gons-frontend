@@ -14,6 +14,9 @@ const props = withDefaults(
     type?: "button" | "submit" | "reset";
     /** When set, renders a RouterLink instead of a <button>. */
     to?: string;
+    /** When set (and `to` is unset), renders a native <a> for external/file URLs. */
+    href?: string;
+    download?: string | boolean;
   }>(),
   {
     variant: "primary",
@@ -22,6 +25,8 @@ const props = withDefaults(
     disabled: false,
     type: "button",
     to: undefined,
+    href: undefined,
+    download: undefined,
   },
 );
 
@@ -45,6 +50,9 @@ const classes = computed(() => {
   <RouterLink v-if="to" :to="to" :class="classes">
     <slot />
   </RouterLink>
+  <a v-else-if="href" :href="href" :download="download" :class="classes">
+    <slot />
+  </a>
   <button v-else :type="type" :class="classes" :disabled="disabled || loading">
     <span v-if="loading" aria-hidden="true" class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
     <slot />

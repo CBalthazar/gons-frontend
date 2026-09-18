@@ -67,6 +67,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/views/WorldView.vue"),
     meta: { layout: "WorldLayout" },
   },
+  {
+    path: "/models/:id",
+    name: "model-detail",
+    component: () => import("@/views/ModelDetailView.vue"),
+  },
   { path: "/403", name: "forbidden", component: () => import("@/views/ForbiddenView.vue") },
   {
     path: "/:pathMatch(.*)*",

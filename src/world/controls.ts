@@ -58,8 +58,8 @@ export function createAvatarControls(
   function onKeyDown(e: KeyboardEvent): void {
     // Single step per physical press: holding a turn key must not keep turning.
     if (!e.repeat) {
-      if (e.code === keymap.turnLeft) step(-1);
-      else if (e.code === keymap.turnRight) step(1);
+      if (e.code === keymap.turnLeft) step(1);
+      else if (e.code === keymap.turnRight) step(-1);
     }
     keys.add(e.code);
   }
@@ -81,6 +81,9 @@ export function createAvatarControls(
     const up = held("forward");
     const down = held("back");
     return {
+      // NOTE: the follow camera looks along +Z, so screen-right is -X.
+      // +x input therefore strafes screen-left, and the joystick is
+      // negated on the way in (see setJoystick) to keep drag-right = right.
       x: (left ? 1 : 0) - (right ? 1 : 0) + joystick.x,
       z: (down ? 1 : 0) - (up ? 1 : 0) + joystick.z,
     };
@@ -108,7 +111,7 @@ export function createAvatarControls(
 
     // Facing-relative basis at the *snapped* heading (crisp, grid-like feel).
     // Facing vector F(yaw) = (sin, cos); right vector R = (cos, -sin).
-    // Input -z = forward, +x = strafe right.
+    // Input -z = forward, +x = screen-left (camera looks along +Z).
     const yaw = headingToYaw(heading);
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
@@ -126,7 +129,8 @@ export function createAvatarControls(
   }
 
   function setJoystick(input: MoveInput): void {
-    joystick.x = Math.max(-1, Math.min(1, input.x));
+    // Negated: pad-right (+x) must strafe screen-right (-X, see above).
+    joystick.x = -Math.max(-1, Math.min(1, input.x));
     joystick.z = Math.max(-1, Math.min(1, input.z));
   }
 

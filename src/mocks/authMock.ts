@@ -2,15 +2,20 @@
  * Mock auth backend (dev / no-backend mode).
  *
  * Implements the same contract the future real backend must follow:
- *   POST /auth/register, POST /auth/login, GET /auth/me, POST /auth/logout
+ *   POST /auth/register, POST /auth/login, POST /auth/refresh,
+ *   POST /auth/logout, GET /auth/me
  *
  * Storage: localStorage (fake user table + password hashes).
+ * The refresh "cookie" is simulated via localStorage (key below): real
+ * httpOnly cookies are invisible to JS by design, so this is dev-only
+ * simulation — the real backend sets `gons.refresh` over HTTP.
  * WARNING: password hashing here is NOT secure — mock only.
  * The real backend must use argon2/bcrypt server-side and httpOnly cookies.
  */
 import type { AuthResponse, RegisterPayload, User } from "@/types/auth";
 
 const USERS_KEY = "gons.mock.users";
+const SESSION_KEY = "gons.mock.session"; // simulates the httpOnly refresh cookie
 const LATENCY_MS = 350;
 const TOKEN_TTL_MS = 15 * 60 * 1000; // 15 min, mirrors future access-token TTL
 
@@ -122,7 +127,13 @@ function seedIfEmpty(): void {
 
 export function resetMockUsers(): void {
   localStorage.removeItem(USERS_KEY);
+  localStorage.removeItem(SESSION_KEY);
   seedIfEmpty();
+}
+
+function setSession(userId: string | null): void {
+  if (userId) localStorage.setItem(SESSION_KEY, userId);
+  else localStorage.removeItem(SESSION_KEY);
 }
 
 function hashPassword(password: string): string {
@@ -163,6 +174,7 @@ export async function mockRegister(payload: RegisterPayload): Promise<AuthRespon
   };
   rows.push(row);
   writeUsers(rows);
+  setSession(row.id);
   return { user: toPublic(row), accessToken: makeMockToken(row.id) };
 }
 
@@ -178,7 +190,27 @@ export async function mockLogin(identifier: string, password: string): Promise<A
   if (!row || row.passwordHash !== hashPassword(password)) {
     throw mockError(401, "Invalid credentials.");
   }
+  setSession(row.id);
   return { user: toPublic(row), accessToken: makeMockToken(row.id) };
+}
+
+/** Simulates POST /auth/refresh (rotating opaque cookie -> fresh access token). */
+export async function mockRefresh(): Promise<AuthResponse> {
+  seedIfEmpty();
+  await delay(150);
+  const userId = localStorage.getItem(SESSION_KEY);
+  const row = userId ? readUsers().find((u) => u.id === userId) : undefined;
+  if (!row) {
+    throw mockError(401, "Invalid or expired session.");
+  }
+  // Rotation: the old access token is simply abandoned; a fresh one is issued.
+  return { user: toPublic(row), accessToken: makeMockToken(row.id) };
+}
+
+/** Simulates POST /auth/logout (revokes the refresh session). */
+export async function mockLogout(): Promise<void> {
+  await delay(100);
+  setSession(null);
 }
 
 export async function mockMe(token: string): Promise<User> {

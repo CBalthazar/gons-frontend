@@ -1,8 +1,14 @@
 import { computed, ref } from "vue";
 import { defineStore } from "pinia";
 import axios from "axios";
-import { AUTH_TOKEN_KEY } from "@/api/client";
-import { fetchMe, login as apiLogin, logoutRequest, register as apiRegister } from "@/api/auth";
+import { getAccessToken, setAccessToken } from "@/api/accessToken";
+import {
+  fetchMe,
+  login as apiLogin,
+  logoutRequest,
+  refreshSession,
+  register as apiRegister,
+} from "@/api/auth";
 import type { LoginPayload, RegisterPayload, Role, User } from "@/types/auth";
 import { canModerate, canUpload, hasRole } from "@/domain/authorization";
 
@@ -33,8 +39,11 @@ function extractMessage(err: unknown, fallback: string): string {
 }
 
 export const useAuthStore = defineStore("auth", () => {
+  // The access token lives ONLY here (and the api holder), in memory.
+  // It is never written to localStorage: reloads re-authenticate silently
+  // via the httpOnly refresh cookie (see init()).
   const user = ref<User | null>(readStoredUser());
-  const token = ref<string | null>(localStorage.getItem(AUTH_TOKEN_KEY));
+  const token = ref<string | null>(null);
   const status = ref<AuthStatus>("idle");
   const error = ref<string | null>(null);
 
@@ -46,8 +55,8 @@ export const useAuthStore = defineStore("auth", () => {
   function persist(nextUser: User | null, nextToken: string | null): void {
     user.value = nextUser;
     token.value = nextToken;
-    if (nextToken) localStorage.setItem(AUTH_TOKEN_KEY, nextToken);
-    else localStorage.removeItem(AUTH_TOKEN_KEY);
+    setAccessToken(nextToken);
+    // The user profile is non-sensitive UX state; the token is not persisted.
     if (nextUser) localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
     else localStorage.removeItem(USER_KEY);
   }
@@ -96,17 +105,33 @@ export const useAuthStore = defineStore("auth", () => {
     }
   }
 
-  /** Called once at startup: restores session from stored token via /auth/me. */
+  /**
+   * Called once at startup. The in-memory token is always gone after a
+   * reload, so boot rotates the httpOnly refresh cookie into a fresh access
+   * token first, then loads the profile. No cookie -> guest, no error shown.
+   */
   async function init(): Promise<void> {
-    if (!token.value) {
-      user.value = null;
-      status.value = "guest";
+    if (getAccessToken()) {
+      // Hot path (tests / HMR): token already in memory, just load the profile.
+      await restoreFromToken();
       return;
     }
     status.value = "loading";
     try {
+      const res = await refreshSession();
+      persist(res.data.user, res.data.accessToken);
+      status.value = "authenticated";
+    } catch {
+      persist(null, null);
+      status.value = "guest";
+    }
+  }
+
+  async function restoreFromToken(): Promise<void> {
+    status.value = "loading";
+    try {
       const res = await fetchMe();
-      persist(res.data, token.value);
+      persist(res.data, getAccessToken());
       status.value = "authenticated";
     } catch {
       persist(null, null);

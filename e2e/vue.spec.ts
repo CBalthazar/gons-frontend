@@ -49,7 +49,7 @@ test("3D world rotation is observable and resettable", async ({ page }) => {
   await expect(canvas).toBeVisible();
   await expect(canvas).toHaveAttribute("data-heading", "0");
   await page.keyboard.press("e");
-  await expect(canvas).toHaveAttribute("data-heading", "1");
+  await expect(canvas).toHaveAttribute("data-heading", "7");
   await page.getByRole("button", { name: "Reset view" }).click();
   await expect(canvas).toHaveAttribute("data-heading", "0");
   await expect(canvas).toBeVisible();
@@ -78,4 +78,29 @@ test("3D world avatar moves with the keyboard (frame-delta regression)", async (
     .not.toBe("0.00,0.00");
   await page.keyboard.up("w");
   await expect(canvas).toBeVisible();
+});
+
+test("model detail page renders a fixture GLB", async ({ page }) => {
+  await page.goto("/models/duck");
+  const canvas = page.getByTestId("model-viewer-canvas");
+  await expect(canvas).toBeVisible();
+  // data-loaded proves a real GLB parsed and rendered under software GL.
+  await expect
+    .poll(async () => canvas.getAttribute("data-loaded"), { timeout: 15000 })
+    .toBe("true");
+  await expect(page.getByText("Rubber Duck").first()).toBeVisible();
+});
+
+test("model detail page shows an error state for unknown models", async ({
+  page,
+}) => {
+  await page.goto("/models/does-not-exist");
+  await expect(page.getByText("Model not found", { exact: true })).toBeVisible();
+});
+
+test("browse lists fixtures and links to detail pages", async ({ page }) => {
+  await page.goto("/browse");
+  await expect(page.getByText("Rubber Duck")).toBeVisible();
+  await page.getByText("Rubber Duck").click();
+  await expect(page).toHaveURL(/\/models\/duck/);
 });
