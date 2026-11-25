@@ -32,17 +32,24 @@ function mockHash(input: string): string {
   let h1 = 0xdeadbeef;
   let h2 = 0x41c6ce57;
   for (let i = 0; i < input.length; i++) {
-    const ch = input.charCodeAt(i);
+    const ch = input.codePointAt(i) || Number.NaN;
     h1 = Math.imul(h1 ^ ch, 2654435761);
     h2 = Math.imul(h2 ^ ch, 1597334677);
   }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  h1 =
+    Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^
+    Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 =
+    Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^
+    Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
 }
 
 function b64url(obj: unknown): string {
-  return btoa(JSON.stringify(obj)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return btoa(JSON.stringify(obj))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/={1,2}$/, "");
 }
 
 export function makeMockToken(userId: string, ttlMs = TOKEN_TTL_MS): string {
@@ -50,12 +57,14 @@ export function makeMockToken(userId: string, ttlMs = TOKEN_TTL_MS): string {
   return `${b64url({ alg: "none", typ: "JWT" })}.${b64url(payload)}.mock-signature`;
 }
 
-export function parseMockToken(token: string): { sub: string; exp: number } | null {
+export function parseMockToken(
+  token: string,
+): { sub: string; exp: number } | null {
   try {
     const parts = token.split(".");
     const payload = parts[1];
     if (!payload) return null;
-    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    const json = atob(payload.replaceAll("-", "+").replaceAll("_", "/"));
     const data = JSON.parse(json) as { sub: string; exp: number };
     if (!data.sub || !data.exp) return null;
     return data;
@@ -86,42 +95,46 @@ function toPublic(row: MockUserRow): User {
 function seedIfEmpty(): void {
   if (readUsers().length > 0) return;
   const now = new Date().toISOString();
-  const seeds: Array<Omit<MockUserRow, "passwordHash"> & { password: string }> = [
-    {
-      id: "u-buyer",
-      email: "buyer@gons.test",
-      username: "buyer",
-      roles: ["buyer"],
-      createdAt: now,
-      password: "Buyer1234",
-    },
-    {
-      id: "u-seller",
-      email: "seller@gons.test",
-      username: "seller",
-      roles: ["buyer", "seller"],
-      createdAt: now,
-      password: "Seller1234",
-    },
-    {
-      id: "u-mod",
-      email: "mod@gons.test",
-      username: "moderator",
-      roles: ["buyer", "moderator"],
-      createdAt: now,
-      password: "Mod12345",
-    },
-    {
-      id: "u-admin",
-      email: "admin@gons.test",
-      username: "admin",
-      roles: ["buyer", "seller", "moderator", "admin"],
-      createdAt: now,
-      password: "Admin1234",
-    },
-  ];
+  const seeds: Array<Omit<MockUserRow, "passwordHash"> & { password: string }> =
+    [
+      {
+        id: "u-buyer",
+        email: "buyer@gons.test",
+        username: "buyer",
+        roles: ["buyer"],
+        createdAt: now,
+        password: "Buyer1234",
+      },
+      {
+        id: "u-seller",
+        email: "seller@gons.test",
+        username: "seller",
+        roles: ["buyer", "seller"],
+        createdAt: now,
+        password: "Seller1234",
+      },
+      {
+        id: "u-mod",
+        email: "mod@gons.test",
+        username: "moderator",
+        roles: ["buyer", "moderator"],
+        createdAt: now,
+        password: "Mod12345",
+      },
+      {
+        id: "u-admin",
+        email: "admin@gons.test",
+        username: "admin",
+        roles: ["buyer", "seller", "moderator", "admin"],
+        createdAt: now,
+        password: "Admin1234",
+      },
+    ];
   writeUsers(
-    seeds.map(({ password, ...u }) => ({ ...u, passwordHash: mockHash(password.toLowerCase() + "::" + password) })),
+    seeds.map(({ password, ...u }) => ({
+      ...u,
+      passwordHash: mockHash(password.toLowerCase() + "::" + password),
+    })),
   );
 }
 
@@ -150,7 +163,9 @@ function mockError(status: number, message: string): MockAuthError {
   return err;
 }
 
-export async function mockRegister(payload: RegisterPayload): Promise<AuthResponse> {
+export async function mockRegister(
+  payload: RegisterPayload,
+): Promise<AuthResponse> {
   seedIfEmpty();
   await delay();
   const email = payload.email.trim().toLowerCase();
@@ -178,7 +193,10 @@ export async function mockRegister(payload: RegisterPayload): Promise<AuthRespon
   return { user: toPublic(row), accessToken: makeMockToken(row.id) };
 }
 
-export async function mockLogin(identifier: string, password: string): Promise<AuthResponse> {
+export async function mockLogin(
+  identifier: string,
+  password: string,
+): Promise<AuthResponse> {
   seedIfEmpty();
   await delay();
   const id = identifier.trim().toLowerCase();
@@ -187,7 +205,7 @@ export async function mockLogin(identifier: string, password: string): Promise<A
     (u) => u.email.toLowerCase() === id || u.username.toLowerCase() === id,
   );
   // Generic message on purpose: do not reveal whether the identifier exists.
-  if (!row || row.passwordHash !== hashPassword(password)) {
+  if (row?.passwordHash !== hashPassword(password)) {
     throw mockError(401, "Invalid credentials.");
   }
   setSession(row.id);

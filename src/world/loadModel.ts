@@ -209,15 +209,17 @@ async function readWithProgress(
   const chunks: Uint8Array[] = [];
   let loaded = 0;
   for (;;) {
+    // Stream chunks must be read sequentially, so awaiting in the loop is intended.
+    // eslint-disable-next-line no-await-in-loop
     const { done, value } = await reader.read();
     if (signal?.aborted) {
-      await reader.cancel().catch(() => {});
+      void reader.cancel().catch(() => {});
       throw new DOMException("Aborted", "AbortError");
     }
     if (done) break;
     loaded += value.byteLength;
     if (loaded > maxBytes) {
-      await reader.cancel().catch(() => {});
+      void reader.cancel().catch(() => {});
       throw new ModelLoadError("oversize", "Model file exceeds the size limit.");
     }
     chunks.push(value);

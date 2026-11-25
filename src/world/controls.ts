@@ -42,9 +42,10 @@ export interface AvatarControlsOptions {
  */
 export function createAvatarControls(
   avatar: THREE.Group,
-  keymap: Keymap = { ...DEFAULT_KEYMAP },
-  options: AvatarControlsOptions = {},
+  keymapOverride?: Keymap,
+  options?: AvatarControlsOptions,
 ): AvatarControls {
+  const keymap: Keymap = keymapOverride ?? { ...DEFAULT_KEYMAP };
   const keys = new Set<string>();
   const joystick: MoveInput = { x: 0, z: 0 };
   let heading = 0;
@@ -52,7 +53,7 @@ export function createAvatarControls(
   function step(delta: number): void {
     heading =
       (((heading + delta) % HEADING_COUNT) + HEADING_COUNT) % HEADING_COUNT;
-    options.onHeadingChange?.(heading);
+    options?.onHeadingChange?.(heading);
   }
 
   function onKeyDown(e: KeyboardEvent): void {
@@ -148,7 +149,7 @@ export function createAvatarControls(
     avatar.rotation.y = 0;
     if (heading !== 0) {
       heading = 0;
-      options.onHeadingChange?.(heading);
+      options?.onHeadingChange?.(heading);
     }
   }
 

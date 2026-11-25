@@ -4,7 +4,7 @@ import { ref } from "vue";
 defineProps<{
   modelValue: string;
   inputId: string;
-  autocomplete?: string;
+  autocompleteToken?: string;
   placeholder?: string;
 }>();
 
@@ -18,7 +18,7 @@ const show = ref(false);
       :id="inputId"
       :type="show ? 'text' : 'password'"
       :value="modelValue"
-      :autocomplete="autocomplete"
+      :autocomplete="autocompleteToken"
       :placeholder="placeholder"
       class="w-full rounded border px-3 py-2 pr-16"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"

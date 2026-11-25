@@ -19,11 +19,11 @@ app.use(router);
 // Mount immediately for fast first paint; the persisted session restores in
 // the background (router guards await init() on first navigation if needed).
 app.mount("#app");
-useAuthStore()
+await useAuthStore()
   .init()
   .finally(() => {
     // Warm the 3D world chunk in the background (marketplace stays fast).
     if (window.location.pathname !== "/world") {
-      import("./world/preload").then(({ preloadWorld }) => preloadWorld());
+      void import("./world/preload").then(({ preloadWorld }) => preloadWorld());
     }
   });

@@ -6,13 +6,11 @@ export function createRefreshQueue() {
   let pending: Promise<string | null> | null = null;
 
   return (refreshFn: () => Promise<string | null>): Promise<string | null> => {
-    if (!pending) {
-      pending = refreshFn()
-        .catch(() => null)
-        .finally(() => {
-          pending = null;
-        });
-    }
+    pending ??= refreshFn()
+      .catch(() => null)
+      .finally(() => {
+        pending = null;
+      });
     return pending;
   };
 }

@@ -16,8 +16,6 @@ export interface Model3D {
   name: string;
   description?: string;
   previewUrl?: string;
-  /** Direct URL of the renderable GLB file (v1: local fixtures, later CDN). */
-  fileUrl: string;
   fileFormat: string; // v1: "glb" only
   fileSizeBytes?: number;
   priceCents: number;

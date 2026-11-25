@@ -30,7 +30,7 @@ describe("catalog api", () => {
     expect(res.data.total).toBe(res.data.items.length);
     expect(res.data.pageSize).toBe(8);
     for (const item of res.data.items) {
-      expect(item.fileUrl).toMatch(/\.glb$/);
+      expect(item).not.toHaveProperty("fileUrl");
     }
   });
 

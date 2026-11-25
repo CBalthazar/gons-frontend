@@ -9,7 +9,9 @@ import AppButton from "@/components/commons/buttons/AppButton.vue";
 
 // Lazy by design: three.js stays out of the initial bundle and is only
 // fetched when the world is visited (or warmed up in the background).
-const WorldScene = defineAsyncComponent(() => import("@/components/world/WorldScene.vue"));
+const WorldScene = defineAsyncComponent(
+  () => import("@/components/world/WorldScene.vue"),
+);
 
 const session = useWorldSessionStore();
 const route = useRoute();
@@ -22,13 +24,16 @@ onMounted(() => {
     return;
   }
   if (session.worldStatus === "idle") session.setWorldStatus("loading");
-  void route.query; // from=toggle is handled by the router guard; nothing to do here.
+  // route.query; // from=toggle is handled by the router guard; nothing to do here.
 });
 </script>
 
 <template>
   <div class="absolute inset-0">
-    <div v-if="showFallback" class="flex h-full items-center justify-center p-8">
+    <div
+      v-if="showFallback"
+      class="flex h-full items-center justify-center p-8"
+    >
       <AppEmptyState
         title="3D world not supported"
         message="Your browser or device cannot run WebGL. You can keep using the classic marketplace."

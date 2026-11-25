@@ -6,11 +6,14 @@ withDefaults(defineProps<{ label?: string; size?: string }>(), {
 </script>
 
 <template>
-  <div role="status" class="flex flex-col items-center justify-center gap-3 p-8">
+  <output class="flex flex-col items-center justify-center gap-3 p-8">
     <span
       aria-hidden="true"
-      :class="['animate-spin rounded-full border-2 border-gray-300 border-t-primary-color', size]"
+      :class="[
+        'animate-spin rounded-full border-2 border-gray-300 border-t-primary-color',
+        size,
+      ]"
     />
     <span class="text-sm text-gray-600">{{ label }}</span>
-  </div>
+  </output>
 </template>

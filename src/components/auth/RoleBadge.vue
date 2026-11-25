@@ -2,10 +2,10 @@
 import { computed } from "vue";
 import type { Role } from "@/types/auth";
 
-const props = defineProps<{ role: Role }>();
+const props = defineProps<{ isRole: Role }>();
 
 const styles = computed(() => {
-  switch (props.role) {
+  switch (props.isRole) {
     case "admin":
       return "bg-red-100 text-red-800 border-red-300";
     case "moderator":
@@ -19,7 +19,10 @@ const styles = computed(() => {
 </script>
 
 <template>
-  <span class="rounded-full border px-2 py-0.5 text-xs font-medium" :class="styles">
-    {{ role }}
+  <span
+    class="rounded-full border px-2 py-0.5 text-xs font-medium"
+    :class="styles"
+  >
+    {{ isRole }}
   </span>
 </template>

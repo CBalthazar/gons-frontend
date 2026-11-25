@@ -7,9 +7,9 @@ const envSchema = z.object({
     .optional()
     .transform((v) => {
       const trimmed = v?.trim();
-      return trimmed ? trimmed : undefined;
+      return trimmed || undefined;
     })
-    .pipe(z.string().url("VITE_API_URL must be a valid URL").optional()),
+    .pipe(z.url("VITE_API_URL must be a valid URL").optional()),
   VITE_USE_MOCK_AUTH: z.enum(["true", "false"]).optional(),
 });
 

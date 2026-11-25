@@ -32,7 +32,6 @@ const MOCK_MODELS: Model3D[] = [
     id: "duck",
     name: "Rubber Duck",
     description: "The classic Khronos sample model. Perfect for testing materials.",
-    fileUrl: "/models/Duck.glb",
     fileFormat: "glb",
     fileSizeBytes: 120484,
     priceCents: 0,
@@ -47,7 +46,6 @@ const MOCK_MODELS: Model3D[] = [
     id: "fox",
     name: "Low-poly Fox",
     description: "Animated Khronos sample fox (animations not played in v1).",
-    fileUrl: "/models/Fox.glb",
     fileFormat: "glb",
     fileSizeBytes: 162852,
     priceCents: 499,
@@ -59,6 +57,9 @@ const MOCK_MODELS: Model3D[] = [
     updatedAt: "2024-01-01T00:00:00.000Z",
   },
 ];
+
+/** Mock-only fixtures: in real mode the file URL comes from the entitled /view and /download endpoints. */
+const MOCK_FILES: Record<string, string> = { duck: "/models/Duck.glb", fox: "/models/Fox.glb" };
 
 async function mockListModels(query: CatalogQuery = {}): Promise<Paginated<Model3D>> {
   await new Promise((resolve) => setTimeout(resolve, 250));
@@ -115,17 +116,33 @@ export async function getModel(
 }
 
 /**
- * Auth-gated download: the backend checks license/status and returns a
- * short-lived signed URL ({ url }, 60s). The permanent fileUrl is only for
- * in-browser rendering — never exposed as a download link.
+ * Auth-gated download: the backend requires ownership (purchase, authorship or
+ * staff) and returns a short-lived signed URL ({ url }, 60s).
  */
 export async function downloadModelUrl(id: string): Promise<string> {
   if (isMockAuth()) {
     await new Promise((resolve) => setTimeout(resolve, 250));
-    const model = MOCK_MODELS.find((m) => m.id === id);
-    if (!model) throw new Error("Model not found.");
-    return model.fileUrl;
+    const url = MOCK_FILES[id];
+    if (!url) throw new Error("Model not found.");
+    return url;
   }
   const res = await client.get<{ url: string }>(`/models/${id}/download`);
   return res.data.url;
+}
+
+/** Short-lived URL of the GLB for the 3D viewer; 403 when the model is paid and not owned. */
+export async function viewModelUrl(id: string): Promise<string> {
+  if (isMockAuth()) {
+    const url = MOCK_FILES[id];
+    if (!url) throw new Error("Model not found.");
+    return url;
+  }
+  const res = await client.get<{ url: string }>(`/models/${id}/view`);
+  return res.data.url;
+}
+
+/** Simulated purchase (idempotent): grants download access. */
+export async function purchaseModel(id: string): Promise<void> {
+  if (isMockAuth()) return;
+  await client.post(`/models/${id}/purchase`);
 }
