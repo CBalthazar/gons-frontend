@@ -15,10 +15,12 @@ import AppButton from "@/components/commons/buttons/AppButton.vue";
 const props = withDefaults(
   defineProps<{
     src: string;
+    /** File format of `src` (glb, gltf, obj, fbx, stl, ply, dae, 3mf). */
+    format?: string;
     autoRotate?: boolean;
     targetHeight?: number;
   }>(),
-  { autoRotate: true, targetHeight: 1.6 },
+  { format: "glb", autoRotate: true, targetHeight: 1.6 },
 );
 
 const emit = defineEmits<{
@@ -61,6 +63,7 @@ async function show(src: string): Promise<void> {
 
   try {
     const model = await loadModel(src, {
+      format: props.format,
       signal: aborter.signal,
       onProgress: (loaded, total) => {
         progress.value = total > 0 ? Math.round((loaded / total) * 100) : 0;

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { parseModel } from "@/world/parsers";
 
 export type ModelLoadErrorKind = "network" | "parse" | "oversize" | "aborted";
 
@@ -19,6 +19,8 @@ export interface LoadModelOptions {
   warnTriangles?: number;
   onProgress?: (loaded: number, total: number) => void;
   signal?: AbortSignal;
+  /** File format of the model (glb, gltf, obj, fbx, stl, ply, dae, 3mf). Defaults to glb. */
+  format?: string;
 }
 
 export interface LoadedModel {
@@ -30,8 +32,6 @@ export interface LoadedModel {
 
 export const DEFAULT_MAX_MODEL_BYTES = 50 * 1024 * 1024;
 export const DEFAULT_WARN_TRIANGLES = 500_000;
-
-const loader = new GLTFLoader();
 
 /**
  * Centers `object` on the origin (XZ), clamps its base to y=0 and uniformly
@@ -114,8 +114,8 @@ function isAbort(err: unknown): boolean {
 }
 
 /**
- * Loads a GLB file into a normalized group. v1 supports GLB only
- * (no DRACO/KTX2 decoders — fixtures and uploads must be uncompressed).
+ * Loads a model file (glb, gltf, obj, fbx, stl, ply, dae, 3mf) into a normalized group.
+ * No DRACO/KTX2 decoders: compressed glTF is not supported.
  */
 export async function loadModel(
   url: string,
@@ -126,6 +126,7 @@ export async function loadModel(
     warnTriangles = DEFAULT_WARN_TRIANGLES,
     onProgress,
     signal,
+    format = "glb",
   } = options;
 
   if (signal?.aborted) {
@@ -156,16 +157,16 @@ export async function loadModel(
     throw new ModelLoadError("network", `Download interrupted. (${url})`);
   }
 
-  let gltf: GLTF;
+  let parsed: THREE.Object3D;
   try {
-    gltf = await loader.parseAsync(buffer, url.slice(0, url.lastIndexOf("/") + 1));
+    parsed = await parseModel(format, buffer, url.slice(0, url.lastIndexOf("/") + 1));
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     throw new ModelLoadError("parse", `Could not parse the model file: ${message}`);
   }
 
   const object = new THREE.Group();
-  object.add(gltf.scene);
+  object.add(parsed);
   normalizeModel(object);
 
   const triangleCount = countTriangles(object);

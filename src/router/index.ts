@@ -50,6 +50,12 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, roles: ["artist", "admin"] },
   },
   {
+    path: "/upload",
+    name: "upload",
+    component: () => import("@/views/UploadView.vue"),
+    meta: { requiresAuth: true, roles: ["artist", "admin"] },
+  },
+  {
     path: "/moderation",
     name: "moderation",
     component: () => import("@/views/ModerationView.vue"),

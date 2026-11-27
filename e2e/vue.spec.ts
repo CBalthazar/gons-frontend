@@ -81,6 +81,12 @@ test("3D world avatar moves with the keyboard (frame-delta regression)", async (
 });
 
 test("model detail page renders a fixture GLB", async ({ page }) => {
+  // Files are only opened for signed-in users (entitlement + audit trail), even free ones.
+  await page.goto("/login");
+  await page.getByLabel("Email or username").fill("buyer@gons.test");
+  await page.getByLabel("Password").fill("Buyer1234");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).not.toHaveURL(/\/login/);
   await page.goto("/models/duck");
   const canvas = page.getByTestId("model-viewer-canvas");
   await expect(canvas).toBeVisible();
@@ -89,6 +95,24 @@ test("model detail page renders a fixture GLB", async ({ page }) => {
     .poll(async () => canvas.getAttribute("data-loaded"), { timeout: 15000 })
     .toBe("true");
   await expect(page.getByText("Rubber Duck").first()).toBeVisible();
+});
+
+test("choosing a texturing updates the price: 0.75 EUR vs 1.25 EUR (plus fee)", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Email or username").fill("buyer@gons.test");
+  await page.getByLabel("Password").fill("Buyer1234");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).not.toHaveURL(/\/login/);
+  await page.goto("/models/fox");
+
+  const order = page.getByRole("region", { name: "Your order" });
+  // Base model alone: 0.50 + 0.30 fee floor.
+  await expect(order.getByTestId("total")).toContainText(/0[.,]80/);
+  await page.getByTestId("option-fox-autumn").click(); // 0.25 texturing
+  await expect(order.getByText("Artists' work").locator("..")).toContainText(/0[.,]75/);
+  await page.getByTestId("option-fox-painted").click(); // swaps to the 0.75 alternative
+  await expect(order.getByText("Artists' work").locator("..")).toContainText(/1[.,]25/);
+  await expect(page.getByTestId("option-fox-autumn")).toHaveAttribute("aria-pressed", "false");
 });
 
 test("model detail page shows an error state for unknown models", async ({
