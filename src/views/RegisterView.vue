@@ -61,7 +61,7 @@ async function onSubmit() {
 <template>
   <AuthForm
     title="Create account"
-    subtitle="Join as a buyer — upgrade to seller later."
+    subtitle="Join as a buyer — upgrade to artist later."
   >
     <AuthError :message="auth.error" class="mb-4" />
     <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">

@@ -12,9 +12,9 @@ export function hasAllRoles(user: RoleHolder, ...required: Role[]): boolean {
   return required.every((r) => user.roles.includes(r));
 }
 
-/** Sellers (and admins) can upload models. */
+/** Artists (and admins) can upload models. */
 export function canUpload(user: RoleHolder): boolean {
-  return hasRole(user, "seller", "admin");
+  return hasRole(user, "artist", "admin");
 }
 
 /** Moderators (and admins) can access moderation. */

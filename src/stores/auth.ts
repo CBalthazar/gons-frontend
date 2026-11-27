@@ -48,7 +48,7 @@ export const useAuthStore = defineStore("auth", () => {
   const error = ref<string | null>(null);
 
   const isAuthenticated = computed(() => status.value === "authenticated" && !!user.value && !!token.value);
-  const isSeller = computed(() => hasRole(user.value, "seller", "admin"));
+  const isArtist = computed(() => hasRole(user.value, "artist", "admin"));
   const canUploadModels = computed(() => canUpload(user.value));
   const canAccessModeration = computed(() => canModerate(user.value));
 
@@ -149,7 +149,7 @@ export const useAuthStore = defineStore("auth", () => {
     status,
     error,
     isAuthenticated,
-    isSeller,
+    isArtist,
     canUploadModels,
     canAccessModeration,
     hasAnyRole,

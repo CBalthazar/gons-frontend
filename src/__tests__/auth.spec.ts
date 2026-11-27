@@ -33,16 +33,16 @@ describe("roles (cumulable)", () => {
   it("grants access on ANY matching role", () => {
     const admin: User = {
       ...buyerUser(),
-      roles: ["buyer", "seller", "moderator", "admin"],
+      roles: ["buyer", "artist", "moderator", "admin"],
     };
-    expect(hasRole(admin, "seller", "admin")).toBe(true);
-    expect(hasAllRoles(admin, "seller", "moderator", "admin")).toBe(true);
-    expect(hasRole(buyerUser(), "seller", "admin")).toBe(false);
+    expect(hasRole(admin, "artist", "admin")).toBe(true);
+    expect(hasAllRoles(admin, "artist", "moderator", "admin")).toBe(true);
+    expect(hasRole(buyerUser(), "artist", "admin")).toBe(false);
   });
 
   it("derives upload / moderation capabilities", () => {
     expect(canUpload(buyerUser())).toBe(false);
-    expect(canUpload({ ...buyerUser(), roles: ["buyer", "seller"] })).toBe(
+    expect(canUpload({ ...buyerUser(), roles: ["buyer", "artist"] })).toBe(
       true,
     );
     expect(canUpload({ ...buyerUser(), roles: ["admin"] })).toBe(true);
@@ -122,9 +122,9 @@ describe("mock auth backend", () => {
   });
 
   it("logs in seeded users and rejects bad credentials generically", async () => {
-    const res = await mockLogin("seller@gons.test", "Seller1234");
-    expect(res.user.roles).toContain("seller");
-    await expect(mockLogin("seller@gons.test", "wrong")).rejects.toMatchObject({
+    const res = await mockLogin("artist@gons.test", "Artist1234");
+    expect(res.user.roles).toContain("artist");
+    await expect(mockLogin("artist@gons.test", "wrong")).rejects.toMatchObject({
       status: 401,
     });
   });

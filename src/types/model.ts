@@ -1,5 +1,5 @@
 /**
- * Catalog domain types shared by browse, product, checkout and seller flows.
+ * Catalog domain types shared by browse, product, checkout and artist flows.
  * These mirror the future backend contract — keep them in sync with the API.
  */
 

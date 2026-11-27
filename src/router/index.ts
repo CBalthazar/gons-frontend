@@ -47,7 +47,7 @@ const routes: RouteRecordRaw[] = [
     path: "/dashboard",
     name: "dashboard",
     component: () => import("@/views/DashboardView.vue"),
-    meta: { requiresAuth: true, roles: ["seller", "admin"] },
+    meta: { requiresAuth: true, roles: ["artist", "admin"] },
   },
   {
     path: "/moderation",
@@ -94,7 +94,7 @@ const router = createRouter({
  * Keeps the persisted navigation preference in sync with the URL.
  * Visiting /world opts into world mode. A stored world preference restores
  * /world only on cold entry at exactly "/" — never during in-app navigation,
- * so shared deep links (products, checkout, seller pages) are never hijacked.
+ * so shared deep links (products, checkout, artist pages) are never hijacked.
  */
 export const syncNavigationMode: NavigationGuardWithThis<undefined> = async (
   to,

@@ -1,4 +1,4 @@
-export type Role = "buyer" | "seller" | "moderator" | "admin";
+export type Role = "buyer" | "artist" | "moderator" | "admin";
 
 export interface User {
   id: string;
@@ -25,5 +25,5 @@ export interface RegisterPayload {
   password: string;
 }
 
-export const ALL_ROLES: Role[] = ["buyer", "seller", "moderator", "admin"];
+export const ALL_ROLES: Role[] = ["buyer", "artist", "moderator", "admin"];
 

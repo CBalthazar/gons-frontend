@@ -106,12 +106,12 @@ function seedIfEmpty(): void {
         password: "Buyer1234",
       },
       {
-        id: "u-seller",
-        email: "seller@gons.test",
-        username: "seller",
-        roles: ["buyer", "seller"],
+        id: "u-artist",
+        email: "artist@gons.test",
+        username: "artist",
+        roles: ["buyer", "artist"],
         createdAt: now,
-        password: "Seller1234",
+        password: "Artist1234",
       },
       {
         id: "u-mod",
@@ -125,7 +125,7 @@ function seedIfEmpty(): void {
         id: "u-admin",
         email: "admin@gons.test",
         username: "admin",
-        roles: ["buyer", "seller", "moderator", "admin"],
+        roles: ["buyer", "artist", "moderator", "admin"],
         createdAt: now,
         password: "Admin1234",
       },
@@ -183,7 +183,7 @@ export async function mockRegister(
     id: `u-${Date.now().toString(36)}`,
     email,
     username,
-    roles: ["buyer"], // new accounts start as buyers; seller upgrade is a later flow
+    roles: ["buyer"], // new accounts start as buyers; artist upgrade is a later flow
     createdAt: new Date().toISOString(),
     passwordHash: hashPassword(payload.password),
   };

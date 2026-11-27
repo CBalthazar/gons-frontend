@@ -6,7 +6,7 @@ const auth = useAuthStore();
 </script>
 
 <template>
-  <PageSection title="Seller dashboard">
+  <PageSection title="Artist dashboard">
     <p class="text-gray-600">
       Welcome {{ auth.user?.username }} — manage your uploads and sales here.
     </p>
