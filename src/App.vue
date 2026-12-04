@@ -12,7 +12,8 @@ const layouts = {
 
 const route = useRoute();
 const layout = computed(() => {
-  const layoutName = (route.meta.layout || "DefaultLayout") as keyof typeof layouts;
+  const layoutName = (route.meta.layout ||
+    "DefaultLayout") as keyof typeof layouts;
   return layouts[layoutName];
 });
 </script>
@@ -22,5 +23,3 @@ const layout = computed(() => {
     <router-view />
   </component>
 </template>
-
-<style scoped></style>

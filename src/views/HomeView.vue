@@ -13,12 +13,13 @@ const { items, loading } = useCatalog({ sort: "trending", pageSize: 8 });
     <section id="trendings">
       <h2 class="text-lg font-semibold">Trending models</h2>
       <AppSpinner v-if="loading" label="Loading trending models…" />
-      <div v-else-if="items.length > 0">
+      <div v-else-if="items.length > 0" class="flex flex-col gap-2">
         <CardComponent
           v-for="card in items"
           :key="card.id"
           :name="card.name"
           :description="card.description"
+          :to="`/models/${card.id}`"
         />
       </div>
       <AppEmptyState

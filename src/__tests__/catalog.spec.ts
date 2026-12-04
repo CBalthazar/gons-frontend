@@ -24,17 +24,30 @@ function mountComposable<T>(fn: () => T): T {
 }
 
 describe("catalog api", () => {
-  it("lists models as an empty contract-shaped page in mock mode", async () => {
+  it("lists seeded fixtures in mock mode", async () => {
     const res = await listModels({ sort: "trending", pageSize: 8 });
-    expect(res.data.items).toEqual([]);
-    expect(res.data.total).toBe(0);
+    expect(res.data.items.length).toBeGreaterThan(0);
+    expect(res.data.total).toBe(res.data.items.length);
     expect(res.data.pageSize).toBe(8);
+    for (const item of res.data.items) {
+      expect(item).not.toHaveProperty("fileUrl");
+    }
+  });
+
+  it("filters by search query", async () => {
+    const res = await listModels({ search: "fox" });
+    expect(res.data.items.map((m) => m.id)).toEqual(["fox"]);
   });
 
   it("rejects unknown models with 404", async () => {
     await expect(getModel("missing")).rejects.toMatchObject({
       response: { status: 404 },
     });
+  });
+
+  it("returns fixture models by id", async () => {
+    const res = await getModel("duck");
+    expect(res.data.name).toBe("Rubber Duck");
   });
 });
 
@@ -43,8 +56,8 @@ describe("useCatalog", () => {
     const catalog = mountComposable(() => useCatalog({ sort: "trending" }));
     await settle();
     expect(catalog.loading.value).toBe(false);
-    expect(catalog.items.value).toEqual([]);
-    expect(catalog.total.value).toBe(0);
+    expect(catalog.items.value.map((m) => m.id)).toEqual(["duck", "fox"]);
+    expect(catalog.total.value).toBe(2);
     expect(catalog.error.value).toBeNull();
   });
 });

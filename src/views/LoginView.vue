@@ -28,36 +28,55 @@ function validate(): boolean {
 async function onSubmit() {
   auth.clearError();
   if (!validate()) return;
-  const ok = await auth.login({ identifier: identifier.value.trim(), password: password.value });
+  const ok = await auth.login({
+    identifier: identifier.value.trim(),
+    password: password.value,
+  });
   if (ok) {
-    const redirect = typeof route.query.redirect === "string" ? route.query.redirect : "/";
+    const redirect =
+      typeof route.query.redirect === "string" ? route.query.redirect : "/";
     await router.push(redirect);
   }
 }
 </script>
 
 <template>
-  <AuthForm title="Log in" subtitle="Access your 3D models marketplace account.">
-    <div v-if="expired" class="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+  <AuthForm
+    title="Log in"
+    subtitle="Access your 3D models marketplace account."
+  >
+    <div
+      v-if="expired"
+      class="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800"
+    >
       Your session expired. Please log in again.
     </div>
     <AuthError :message="auth.error" class="mb-4" />
     <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
-      <FormField label="Email or username" :error="identifierError" input-id="login-identifier">
+      <FormField
+        label="Email or username"
+        :error="identifierError"
+        input-id="login-identifier"
+      >
         <input
           id="login-identifier"
           v-model="identifier"
           type="text"
           autocomplete="username"
+          aria-label="Email or username"
           class="w-full rounded border px-3 py-2"
           placeholder="you@example.com"
         />
       </FormField>
-      <FormField label="Password" :error="passwordError" input-id="login-password">
+      <FormField
+        label="Password"
+        :error="passwordError"
+        input-id="login-password"
+      >
         <PasswordInput
           v-model="password"
           input-id="login-password"
-          autocomplete="current-password"
+          autocomplete-token="current-password"
           placeholder="••••••••"
         />
       </FormField>
@@ -71,7 +90,9 @@ async function onSubmit() {
         <RouterLink to="/register" class="underline">Create one</RouterLink>
       </p>
       <p class="mt-1">
-        <RouterLink to="/forgot-password" class="underline">Forgot password?</RouterLink>
+        <RouterLink to="/forgot-password" class="underline"
+          >Forgot password?</RouterLink
+        >
       </p>
     </template>
   </AuthForm>

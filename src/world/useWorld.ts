@@ -50,12 +50,14 @@ export function desiredCameraPosition(
  */
 export function initWorld(
   canvas: HTMLCanvasElement,
-  keymap: Keymap = { ...DEFAULT_KEYMAP },
+  keymapOverride?: Keymap,
   options: {
     onHeadingChange?: (heading: number) => void;
     onPosition?: (x: number, z: number) => void;
   } = {},
 ): WorldHandle | null {
+  const keymap = keymapOverride ?? { ...DEFAULT_KEYMAP };
+
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true });

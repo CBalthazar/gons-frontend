@@ -4,19 +4,24 @@ import { useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import { usePreferencesStore, type NavigationMode } from "@/stores/preferences";
 
-const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false });
+const props = withDefaults(defineProps<{ compact?: boolean }>(), {
+  compact: false,
+});
 
 const prefs = usePreferencesStore();
 const { navigationMode } = storeToRefs(prefs);
 const router = useRouter();
 
-const options: Array<{ value: NavigationMode; label: string; short: string }> = [
-  { value: "marketplace", label: "Marketplace", short: "Market" },
-  { value: "world", label: "3D World", short: "3D" },
-];
+const options: Array<{ value: NavigationMode; label: string; short: string }> =
+  [
+    { value: "marketplace", label: "Marketplace", short: "Market" },
+    { value: "world", label: "3D World", short: "3D" },
+  ];
 
 const activeLabel = computed(
-  () => options.find((o) => o.value === navigationMode.value)?.label ?? "Marketplace",
+  () =>
+    options.find((o) => o.value === navigationMode.value)?.label ??
+    "Marketplace",
 );
 
 async function select(mode: NavigationMode): Promise<void> {

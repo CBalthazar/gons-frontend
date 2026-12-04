@@ -16,8 +16,8 @@ function buyerUser(): User {
   };
 }
 
-function sellerUser(): User {
-  return { ...buyerUser(), id: "u2", username: "seller", roles: ["buyer", "seller"] };
+function artistUser(): User {
+  return { ...buyerUser(), id: "u2", username: "artist", roles: ["buyer", "artist"] };
 }
 
 type GuardTo = Parameters<typeof requireAuth>[0];
@@ -72,7 +72,7 @@ describe("requireAuth", () => {
     const result = await runRequireAuth(
       to("/dashboard", {
         fullPath: "/dashboard",
-        meta: { requiresAuth: true, roles: ["seller", "admin"] },
+        meta: { requiresAuth: true, roles: ["artist", "admin"] },
       }),
       inAppFrom("/"),
     );
@@ -92,13 +92,13 @@ describe("requireAuth", () => {
     expect(result).toEqual({ path: "/403" });
   });
 
-  it("lets sellers into the dashboard", async () => {
+  it("lets artists into the dashboard", async () => {
     const auth = useAuthStore();
-    auth.$patch({ user: sellerUser(), token: "t", status: "authenticated" });
+    auth.$patch({ user: artistUser(), token: "t", status: "authenticated" });
     const result = await runRequireAuth(
       to("/dashboard", {
         fullPath: "/dashboard",
-        meta: { requiresAuth: true, roles: ["seller", "admin"] },
+        meta: { requiresAuth: true, roles: ["artist", "admin"] },
       }),
       inAppFrom("/"),
     );

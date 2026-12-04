@@ -17,7 +17,7 @@ const prefs = usePreferencesStore();
       <p><strong>Email:</strong> {{ auth.user.email }}</p>
       <div class="mt-2 flex items-center gap-2">
         <strong>Roles:</strong>
-        <RoleBadge v-for="role in auth.user.roles" :key="role" :role="role" />
+        <RoleBadge v-for="role in auth.user.roles" :key="role" :isRole="role" />
       </div>
     </div>
     <section aria-labelledby="prefs-heading" class="mt-6 rounded border p-4">
@@ -34,7 +34,9 @@ const prefs = usePreferencesStore();
       </div>
     </section>
     <section aria-labelledby="controls-heading" class="mt-6 rounded border p-4">
-      <h2 id="controls-heading" class="text-lg font-semibold">3D world controls</h2>
+      <h2 id="controls-heading" class="text-lg font-semibold">
+        3D world controls
+      </h2>
       <div class="mt-3">
         <KeymapSettings />
       </div>

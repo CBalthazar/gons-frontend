@@ -1,5 +1,6 @@
 import type { AxiosResponse } from "axios";
-import client, { AUTH_TOKEN_KEY } from "@/api/client";
+import client from "@/api/client";
+import { getAccessToken } from "@/api/accessToken";
 import { isMockAuth } from "@/config/env";
 import type {
   AuthResponse,
@@ -71,7 +72,7 @@ export async function register(
 
 export async function fetchMe(): Promise<AxiosResponse<User>> {
   if (isMockAuth()) {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY) ?? "";
+    const token = getAccessToken() ?? "";
     try {
       const { mockMe } = await mockBackend();
       const user = await mockMe(token);
@@ -83,8 +84,29 @@ export async function fetchMe(): Promise<AxiosResponse<User>> {
   return client.get<User>("/auth/me");
 }
 
+/**
+ * Rotating refresh: the httpOnly cookie is sent automatically
+ * (withCredentials). Returns a fresh short-lived access token.
+ */
+export async function refreshSession(): Promise<AxiosResponse<AuthResponse>> {
+  if (isMockAuth()) {
+    try {
+      const { mockRefresh } = await mockBackend();
+      const data = await mockRefresh();
+      return toAxiosResponse(data);
+    } catch (err) {
+      throw toApiError(err);
+    }
+  }
+  return client.post<AuthResponse>("/auth/refresh");
+}
+
 export async function logoutRequest(): Promise<void> {
-  if (isMockAuth()) return;
+  if (isMockAuth()) {
+    const { mockLogout } = await mockBackend();
+    await mockLogout();
+    return;
+  }
   try {
     await client.post("/auth/logout");
   } catch {

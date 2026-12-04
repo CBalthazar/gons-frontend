@@ -6,6 +6,6 @@ import ErrorState from "@/components/commons/feedback/ErrorState.vue";
   <ErrorState
     code="403"
     title="Access denied"
-    message="Your current roles do not grant access to this area (e.g. seller dashboard or moderation)."
+    message="Your current roles do not grant access to this area (e.g. artist dashboard or moderation)."
   />
 </template>
