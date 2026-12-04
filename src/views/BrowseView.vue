@@ -6,18 +6,30 @@ import AppSpinner from "@/components/commons/feedback/AppSpinner.vue";
 import AppEmptyState from "@/components/commons/feedback/AppEmptyState.vue";
 import { useCatalog } from "@/composables/useCatalog";
 import type { CatalogQuery } from "@/types/model";
+import { useRoute } from "vue-router";
 
-const search = ref("");
-const query = ref<CatalogQuery>({ sort: "trending", pageSize: 20 });
-const { items, loading } = useCatalog(query);
+const route = useRoute();
 
-let debounce: ReturnType<typeof setTimeout> | null = null;
-watch(search, (value) => {
-  if (debounce) clearTimeout(debounce);
-  debounce = setTimeout(() => {
-    query.value = { ...query.value, search: value.trim() || undefined };
-  }, 300);
+const firstString = (v: unknown): string => {
+  const val = Array.isArray(v) ? v[0] : v;
+  return typeof val === "string" ? val : "";
+};
+
+// The navbar search input owns the "search" query param; this view only reads it.
+const query = ref<CatalogQuery>({
+  sort: "trending",
+  pageSize: 20,
+  search: firstString(route.query.search).trim() || undefined,
 });
+
+watch(
+  () => firstString(route.query.search).trim(),
+  (value) => {
+    query.value = { ...query.value, search: value || undefined };
+  },
+);
+
+const { items, loading } = useCatalog(query);
 </script>
 
 <template>
@@ -25,15 +37,11 @@ watch(search, (value) => {
     title="Browse models"
     subtitle="Public catalog — buying/downloading requires login (enforced at checkout)."
   >
-    <input
-      v-model="search"
-      type="search"
-      placeholder="Search models…"
-      aria-label="Search models"
-      class="mb-4 w-full max-w-md rounded border px-3 py-2"
-    />
     <AppSpinner v-if="loading" label="Loading catalog…" />
-    <div v-else-if="items.length > 0" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div
+      v-else-if="items.length > 0"
+      class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+    >
       <CardComponent
         v-for="model in items"
         :key="model.id"
