@@ -19,6 +19,7 @@ const { items, loading } = useCatalog({ sort: "trending", pageSize: 8 });
           :key="card.id"
           :name="card.name"
           :description="card.description"
+          :to="`/models/${card.id}`"
         />
       </div>
       <AppEmptyState
