@@ -33,7 +33,7 @@ async function select(mode: NavigationMode): Promise<void> {
 </script>
 
 <template>
-  <optgroup
+  <div
     role="group"
     :aria-label="'Navigation mode, current: ' + activeLabel"
     class="flex items-center rounded-full border border-gray-300 bg-gray-100 p-0.5"
@@ -55,5 +55,5 @@ async function select(mode: NavigationMode): Promise<void> {
     >
       {{ props.compact ? option.short : option.label }}
     </button>
-  </optgroup>
+  </div>
 </template>
